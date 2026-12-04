@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TutorMatch Student Prototype</title>
+<style>
+:root{--bg:#EEF2F6;--card:#FFFFFF;--ink:#1B2430;--mute:#5B6B7B;--pri:#2A9D8F;--navy:#1F3A5F;--line:#D5DDE5;--dis:#C3CCD5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161D;--card:#1A232D;--ink:#E8EEF3;--mute:#9AABBA;--pri:#3DB8A9;--navy:#8FB4E3;--line:#2C3947;--dis:#3A4856;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,Calibri,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:420px;margin-bottom:10px}
+.steps button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-width:44px;min-height:36px;font-size:13px}
+.steps button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.phone{width:100%;max-width:390px;height:760px;background:var(--card);border:1px solid var(--line);border-radius:28px;display:flex;flex-direction:column;overflow:hidden}
+.scr{flex:1;overflow-y:auto;padding:20px}
+h1{font-size:22px;color:var(--navy);margin:0 0 4px}h2{font-size:16px;margin:16px 0 8px;color:var(--navy)}
+p{margin:4px 0;color:var(--mute);font-size:14px}
+input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin:6px 0;background:var(--bg);color:var(--ink);font-size:15px}
+.btn{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--pri);color:#fff;font-size:16px;font-weight:600;margin-top:14px}
+.btn:disabled{background:var(--dis)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);font-size:14px}
+.chip.on{background:var(--navy);color:var(--card);border-color:var(--navy)}
+.tc{width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;background:var(--bg);color:var(--ink);font-size:15px}
+.tc small{display:block;color:var(--mute);margin-top:4px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{min-height:44px;border:1px solid var(--pri);border-radius:10px;background:var(--bg);color:var(--ink);font-size:14px}
+.slot.on{background:var(--pri);color:#fff}.slot:disabled{border-color:var(--dis);color:var(--dis);text-decoration:line-through}
+nav{display:flex;border-top:1px solid var(--line)}nav b{flex:1;text-align:center;padding:14px 0;font-size:14px;color:var(--mute)}nav b.on{color:var(--pri)}
+.back{border:0;background:none;color:var(--pri);font-size:15px;min-height:44px;padding:0;margin-bottom:6px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.stars button{border:0;background:none;font-size:30px;min-width:44px;min-height:44px;color:var(--dis)}.stars button.on{color:#E9A23B}
+.ok{width:64px;height:64px;border-radius:50%;background:var(--pri);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:20px auto}
+</style>
+</head>
+<body>
+<div class="steps" id="steps"></div>
+<div class="phone"><div class="scr" id="app"></div><nav id="nav"></nav></div>
+<script>
+const T=[{n:'Maria Santos',s:'Mathematics',r:300,k:4.8,q:'BS Mathematics, cum laude',rv:['Explained calculus clearly.','Always on time.']},{n:'John Reyes',s:'Programming',r:400,k:4.9,q:'BSIT, 3 years of tutoring',rv:['Patient with beginners.','Great Python examples.']},{n:'Ana Cruz',s:'English',r:250,k:4.6,q:'AB English, TESOL certified',rv:['Helped me with my essays.','Friendly and organized.']}];
+const SL=['9:00 AM','10:00 AM','1:00 PM','2:00 PM','3:00 PM'],DT=['Mon 7','Tue 8','Wed 9'],TITLES=['Login','Search','Profile','Calendar','Payment','Confirm','Sessions'];
+let S={n:1,t:0,d:0,sl:null,pay:'GCash',tab:'up',stars:0,done:false,chip:null};
+function go(n){S.n=n;draw()}
+function pick(t){S.t=t;go(3)}
+function chip(c){S.chip=S.chip===c?null:c;draw()}
+function tcards(){return T.map((t,i)=>({t,i})).filter(o=>!S.chip||o.t.s===S.chip).map(o=>`<button class="tc" onclick="pick(${o.i})"><b>${o.t.n}</b> · ${o.t.s}<small>₱${o.t.r}/hr · ★ ${o.t.k}</small></button>`).join('')}
+function view(){const t=T[S.t],n=S.n;
+if(n==1)return `<h1>TutorMatch</h1><p>Find and book the right tutor.</p><h2>Log in</h2><input placeholder="Email" aria-label="Email"><input type="password" placeholder="Password" aria-label="Password"><button class="btn" onclick="go(2)">Log in</button><p style="text-align:center;margin-top:14px">New here? Create a student account</p>`;
+if(n==2)return `<h1>Find a tutor</h1><input placeholder="Search subject or name" aria-label="Search"><div class="chips">${['Mathematics','Programming','English'].map(c=>`<button class="chip ${S.chip===c?'on':''}" onclick="chip('${c}')">${c}</button>`).join('')}</div>${tcards()}`;
+if(n==3)return `<button class="back" onclick="go(2)">← Back</button><h1>${t.n}</h1><p>${t.s} · ₱${t.r}/hr · ★ ${t.k}</p><h2>Qualifications</h2><p>${t.q}</p><h2>Reviews</h2>${t.rv.map(r=>`<p>“${r}”</p>`).join('')}<button class="btn" onclick="go(4)">Book now</button>`;
+if(n==4)return `<button class="back" onclick="go(3)">← Back</button><h1>Pick a time</h1><p>${t.n}</p><div class="chips">${DT.map((d,i)=>`<button class="chip ${S.d===i?'on':''}" onclick="S.d=${i};draw()">${d}</button>`).join('')}</div><div class="grid">${SL.map((s,i)=>`<button class="slot ${S.sl===i?'on':''}" ${i==2?'disabled':''} onclick="S.sl=${i};draw()">${s}</button>`).join('')}</div><button class="btn" ${S.sl===null?'disabled':''} onclick="go(5)">Continue</button>`;
+if(n==5)return `<button class="back" onclick="go(4)">← Back</button><h1>Payment</h1><h2>Summary</h2><div class="row"><span>Tutor</span><b>${t.n}</b></div><div class="row"><span>When</span><b>${DT[S.d]}, ${SL[S.sl??0]}</b></div><div class="row"><span>Total (1 hr)</span><b>₱${t.r}</b></div><h2>Pay with</h2><div class="chips">${['GCash','Card'].map(p=>`<button class="chip ${S.pay===p?'on':''}" onclick="S.pay='${p}';draw()">${p}</button>`).join('')}</div><button class="btn" onclick="go(6)">Pay ₱${t.r}</button>`;
+if(n==6)return `<div class="ok">✓</div><h1 style="text-align:center">Booking confirmed</h1><p style="text-align:center">${t.n} · ${t.s}<br>${DT[S.d]}, ${SL[S.sl??0]}</p><button class="btn" onclick="go(7)">View my sessions</button><button class="btn" style="background:var(--bg);color:var(--ink)" onclick="go(2)">Back to home</button>`;
+return `<h1>My sessions</h1><div class="chips"><button class="chip ${S.tab=='up'?'on':''}" onclick="S.tab='up';draw()">Upcoming</button><button class="chip ${S.tab=='co'?'on':''}" onclick="S.tab='co';draw()">Completed</button></div>`+(S.tab=='up'?`<div class="tc"><b>${t.n}</b> · ${t.s}<small>${DT[S.d]}, ${SL[S.sl??0]} · Confirmed</small></div>`:`<div class="tc"><b>Ana Cruz</b> · English<small>Completed last week</small></div>`+(S.done?`<p>Thanks! Your ${S.stars}-star rating was saved.</p>`:`<h2>Rate this session</h2><div class="stars">${[1,2,3,4,5].map(i=>`<button class="${S.stars>=i?'on':''}" aria-label="${i} stars" onclick="S.stars=${i};draw()">★</button>`).join('')}</div><input placeholder="Write a short review (optional)" aria-label="Review"><button class="btn" ${S.stars?'':'disabled'} onclick="S.done=true;draw()">Submit rating</button>`));}
+function draw(){app.innerHTML=view();steps.innerHTML=TITLES.map((x,i)=>`<button class="${S.n==i+1?'on':''}" onclick="go(${i+1})">${i+1}</button>`).join('');
+nav.innerHTML=S.n>=2?`<b class="${S.n<7?'on':''}" onclick="go(2)">Home</b><b class="${S.n==7?'on':''}" onclick="go(7)">Sessions</b><b>Profile</b>`:'';nav.style.display=S.n>=2?'flex':'none'}
+const app=document.getElementById('app'),steps=document.getElementById('steps'),nav=document.getElementById('nav');
+draw();
+</script>
+</body>
+</html>
